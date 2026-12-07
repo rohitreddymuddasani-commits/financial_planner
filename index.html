@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Financial Planner</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+    /* ---------- Design tokens ---------- */
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f3f5f8;
+      --ink: #171b21;
+      --ink-2: #4c5560;
+      --ink-3: #87919c;
+      --accent: #1f3a5f;
+      --accent-2: #3f6591;
+      --accent-soft: #e8edf4;
+      --rule: #e1e5eb;
+      --border: #dfe3e9;
+      --shadow: 0 1px 2px rgba(23,27,33,0.04), 0 8px 24px rgba(23,27,33,0.06);
+      --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+      --sans: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2 { font-family: var(--serif); font-weight: 600; margin: 0; }
+    p { margin: 0; }
+    input, select, button { font: inherit; }
+
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding-inline: 40px;
+    }
+
+    /* ---------- Navigation ---------- */
+    .topnav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+    }
+    .topnav .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 72px;
+    }
+    .brand {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: 1.15rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .navlinks { display: flex; gap: 32px; }
+    .navlinks a {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      text-decoration: none;
+      padding: 25px 0 22px;
+      position: relative;
+    }
+    .navlinks a:hover,
+    .navlinks a.active { color: var(--accent); }
+    .navlinks a.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -1px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    /* ---------- Intro ---------- */
+    .intro { padding-top: 56px; padding-bottom: 8px; }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      margin-bottom: 14px;
+    }
+    .intro h1 {
+      font-size: clamp(2.3rem, 5vw, 3.3rem);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      max-width: 820px;
+    }
+    .tagline {
+      margin-top: 18px;
+      font-family: var(--serif);
+      font-size: clamp(1.15rem, 2vw, 1.4rem);
+      line-height: 1.4;
+      color: var(--ink-2);
+      max-width: 760px;
+    }
+
+    /* ---------- Calculator area ---------- */
+    .calc-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 48px;
+      align-items: flex-start;
+      padding-top: 40px;
+      padding-bottom: 64px;
+    }
+
+    .picker {
+      flex: 1 1 340px;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    .picker legend {
+      padding: 0;
+      margin-bottom: 18px;
+      font-family: var(--serif);
+      font-size: 1.65rem;
+      font-weight: 600;
+    }
+    .radio-list { display: flex; flex-direction: column; gap: 8px; }
+    .radio-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      cursor: pointer;
+    }
+    .radio-row:hover { border-color: var(--accent-2); }
+    .radio-row:has(input:checked) {
+      background: var(--accent-soft);
+      border-color: var(--accent-2);
+    }
+    .radio-row input {
+      accent-color: var(--accent);
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      flex: none;
+    }
+    .radio-title {
+      flex-grow: 1;
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      font-weight: 600;
+    }
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent-2);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .box-column {
+      flex: 1.4 1 480px;
+      min-width: 0;
+      border-left: 1px solid var(--rule);
+      padding-left: 44px;
+      position: sticky;
+      top: 96px;
+    }
+    .calc-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 30px;
+    }
+    .calc-box h2 { font-size: 1.6rem; }
+    .calc-desc {
+      margin-top: 6px;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .field input,
+    .field select {
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 1rem;
+      color: var(--ink);
+      background: var(--bg-subtle);
+    }
+    .field input { font-family: var(--mono); }
+    .field input:focus,
+    .field select:focus {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 1px;
+      background: var(--bg);
+    }
+
+    .calc-btn {
+      width: 100%;
+      margin-top: 20px;
+      background: var(--accent);
+      color: #ffffff;
+      border: 0;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+    .calc-btn:hover { background: var(--accent-2); }
+
+    .results {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule);
+    }
+    .result-label { font-size: 0.8rem; font-weight: 600; color: var(--ink-2); }
+    .result-value {
+      margin-top: 4px;
+      font-family: var(--mono);
+      font-size: 1.45rem;
+      font-weight: 500;
+    }
+    .result:first-child .result-value { color: var(--accent); }
+
+    .message {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: var(--ink-2);
+      min-height: 1.2em;
+    }
+
+    /* ---------- Footer ---------- */
+    footer { border-top: 1px solid var(--rule); }
+    footer .wrap { padding-top: 32px; padding-bottom: 32px; }
+    footer p { font-family: var(--serif); color: var(--ink-2); }
+
+    /* ---------- Small screens ---------- */
+    @media (max-width: 800px) {
+      .wrap { padding-inline: 20px; }
+      .box-column {
+        position: static;
+        border-left: 0;
+        padding-left: 0;
+      }
+      .fields, .results { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topnav">
+    <div class="wrap">
+      <a class="brand" href="#top">Financial Planner</a>
+      <div class="navlinks">
+        <a class="active" href="#top">Home</a>
+        <a href="#calculators">Calculators</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section id="top" class="wrap intro">
+      <p class="eyebrow">Loans · Savings · Investments · Retirement</p>
+      <h1>Plan the numbers before you commit to them.</h1>
+      <p class="tagline">Pick a calculator, fill in a few numbers and get your answer straight away.</p>
+    </section>
+
+    <section id="calculators" class="wrap calc-area">
+      <fieldset class="picker">
+        <legend>Choose a calculator</legend>
+        <div class="radio-list" id="radio-list">
+          <!-- Radio buttons are created from the CALCULATORS list below -->
+        </div>
+      </fieldset>
+
+      <div class="box-column">
+        <div class="calc-box">
+          <h2 id="calc-title"></h2>
+          <p class="calc-desc" id="calc-desc"></p>
+
+          <form id="calc-form" novalidate>
+            <div class="fields" id="fields">
+              <!-- Fields are created for the selected calculator -->
+            </div>
+            <button type="submit" class="calc-btn">Calculate</button>
+          </form>
+
+          <p class="message" id="message" role="status"></p>
+
+          <div class="results" id="results">
+            <!-- Result labels are created for the selected calculator -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Built by Rohit Reddy Muddasani · For illustration only, not financial advice.</p>
+    </div>
+  </footer>
+
+  <script>
+    // ------------------------------------------------------------------
+    // Each calculator is described as data. To add a new calculator,
+    // add one entry to this list: no new HTML is needed.
+    //   name:      key sent to the API in the JSON
+    //   options:   if present, the field becomes a dropdown
+    //   endpoint:  the API URL this calculator will POST to
+    // ------------------------------------------------------------------
+    const CALCULATORS = [
+      {
+        id: "rule72", category: "Investment", title: "Rule of 72",
+        description: "How many years until your money doubles.",
+        endpoint: "/api/rule72",
+        fields: [
+          { name: "annual_return", label: "Annual return (%)", value: "6.00" }
+        ],
+        results: [
+          { key: "years_rule", label: "Years to double (quick rule)" },
+          { key: "years_exact", label: "Years to double (exact)" }
+        ]
+      },
+      {
+        id: "deposit", category: "Savings", title: "Deposit Maturity",
+        description: "What a fixed deposit will be worth when it matures.",
+        endpoint: "/api/deposit",
+        fields: [
+          { name: "deposit", label: "Deposit (€)", value: "10000" },
+          { name: "annual_rate", label: "Annual rate (%)", value: "4.00" },
+          { name: "years", label: "Term (years)", value: "5" },
+          { name: "compounding", label: "Interest added", value: "monthly",
+            options: [["yearly", "Yearly"], ["quarterly", "Quarterly"], ["monthly", "Monthly"], ["daily", "Daily"]] }
+        ],
+        results: [
+          { key: "maturity_value", label: "Maturity value" },
+          { key: "interest_earned", label: "Interest earned" }
+        ]
+      },
+      {
+        id: "savings_goal", category: "Savings", title: "Savings Goal",
+        description: "How much to save each month to reach a target.",
+        endpoint: "/api/savings-goal",
+        fields: [
+          { name: "target", label: "Target amount (€)", value: "50000" },
+          { name: "current_savings", label: "Already saved (€)", value: "5000" },
+          { name: "annual_rate", label: "Annual rate (%)", value: "3.00" },
+          { name: "years", label: "Time (years)", value: "5" }
+        ],
+        results: [
+          { key: "monthly_saving", label: "Save each month" },
+          { key: "total_contributed", label: "Total you put in" }
+        ]
+      },
+      {
+        id: "loan", category: "Loans", title: "Loan Repayment",
+        description: "Your monthly payment and the total interest you will pay.",
+        endpoint: "/api/loan",
+        fields: [
+          { name: "amount", label: "Loan amount (€)", value: "250000" },
+          { name: "annual_rate", label: "Annual rate (%)", value: "3.50" },
+          { name: "years", label: "Term (years)", value: "25" }
+        ],
+        results: [
+          { key: "monthly_payment", label: "Monthly payment" },
+          { key: "total_interest", label: "Total interest" }
+        ]
+      },
+      {
+        id: "loan_compare", category: "Loans", title: "Loan Comparison",
+        description: "Two loan offers side by side.",
+        endpoint: "/api/loan-compare",
+        fields: [
+          { name: "amount", label: "Loan amount (€)", value: "250000" },
+          { name: "years", label: "Term (years)", value: "25" },
+          { name: "rate_a", label: "Offer A rate (%)", value: "3.50" },
+          { name: "rate_b", label: "Offer B rate (%)", value: "3.90" }
+        ],
+        results: [
+          { key: "monthly_a", label: "Offer A monthly" },
+          { key: "monthly_b", label: "Offer B monthly" },
+          { key: "extra_cost_b", label: "Extra cost of offer B" }
+        ]
+      },
+      {
+        id: "credit_card", category: "Loans", title: "Credit Card Payoff",
+        description: "How long it takes to clear a card balance.",
+        endpoint: "/api/credit-card",
+        fields: [
+          { name: "balance", label: "Card balance (€)", value: "5000" },
+          { name: "annual_rate", label: "Interest rate (% a year)", value: "18.00" },
+          { name: "monthly_payment", label: "Monthly payment (€)", value: "200" }
+        ],
+        results: [
+          { key: "months", label: "Months to pay off" },
+          { key: "total_interest", label: "Total interest" }
+        ]
+      },
+      {
+        id: "npv_irr", category: "Investment", title: "Investment Return (IRR & NPV)",
+        description: "Is an investment worth it, given the money it brings back?",
+        endpoint: "/api/npv-irr",
+        fields: [
+          { name: "investment", label: "Amount invested (€)", value: "10000" },
+          { name: "required_return", label: "Required return (%)", value: "8.00" },
+          { name: "cf1", label: "Year 1 returns (€)", value: "3000" },
+          { name: "cf2", label: "Year 2 returns (€)", value: "4000" },
+          { name: "cf3", label: "Year 3 returns (€)", value: "5000" }
+        ],
+        results: [
+          { key: "npv", label: "Net present value" },
+          { key: "irr", label: "Annual return (IRR)" }
+        ]
+      },
+      {
+        id: "bond", category: "Investment", title: "Bond Price",
+        description: "What a bond is worth at today’s market yield.",
+        endpoint: "/api/bond",
+        fields: [
+          { name: "face_value", label: "Face value (€)", value: "1000" },
+          { name: "coupon_rate", label: "Coupon rate (%)", value: "5.00" },
+          { name: "years", label: "Years to maturity", value: "10" },
+          { name: "market_yield", label: "Market yield (%)", value: "4.00" }
+        ],
+        results: [
+          { key: "price", label: "Bond price" },
+          { key: "trades_at", label: "Trades at" }
+        ]
+      },
+      {
+        id: "retirement", category: "Retirement", title: "Retirement Planner",
+        description: "What you will have at retirement and the monthly income it pays.",
+        endpoint: "/api/retirement",
+        fields: [
+          { name: "current_age", label: "Current age", value: "35" },
+          { name: "retirement_age", label: "Retirement age", value: "65" },
+          { name: "current_savings", label: "Savings today (€)", value: "20000" },
+          { name: "monthly_contribution", label: "Monthly contribution (€)", value: "500" },
+          { name: "return_before", label: "Return before retiring (%)", value: "6.00" },
+          { name: "return_after", label: "Return after retiring (%)", value: "4.00" },
+          { name: "years_in_retirement", label: "Years in retirement", value: "25" }
+        ],
+        results: [
+          { key: "savings_at_retirement", label: "Savings at retirement" },
+          { key: "monthly_income", label: "Monthly income" }
+        ]
+      },
+      {
+        id: "tvm", category: "Investment", title: "Time Value of Money",
+        description: "Fill in four values and solve for the fifth.",
+        endpoint: "/api/tvm",
+        fields: [
+          { name: "solve_for", label: "Solve for", value: "fv",
+            options: [["fv", "Future value"], ["pv", "Present value"], ["pmt", "Monthly payment"], ["rate", "Annual rate"], ["n", "Number of months"]] },
+          { name: "pv", label: "Present value (€)", value: "10000" },
+          { name: "pmt", label: "Monthly payment (€)", value: "200" },
+          { name: "annual_rate", label: "Annual rate (%)", value: "5.00" },
+          { name: "n", label: "Number of months", value: "120" }
+        ],
+        results: [
+          { key: "answer", label: "Answer" }
+        ]
+      }
+    ];
+
+    const DEFAULT_CALCULATOR = "loan";
+
+    // ---------- Page elements ----------
+    const radioList = document.getElementById("radio-list");
+    const titleEl   = document.getElementById("calc-title");
+    const descEl    = document.getElementById("calc-desc");
+    const fieldsEl  = document.getElementById("fields");
+    const resultsEl = document.getElementById("results");
+    const messageEl = document.getElementById("message");
+    const form      = document.getElementById("calc-form");
+
+    let current = null;   // the calculator currently shown in the box
+
+    // ---------- Build the radio buttons once ----------
+    function buildRadios() {
+      for (const calc of CALCULATORS) {
+        const label = document.createElement("label");
+        label.className = "radio-row";
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "calculator";
+        radio.value = calc.id;
+        radio.checked = calc.id === DEFAULT_CALCULATOR;
+        radio.addEventListener("change", () => showCalculator(calc.id));
+
+        const title = document.createElement("span");
+        title.className = "radio-title";
+        title.textContent = calc.title;
+
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = calc.category;
+
+        label.append(radio, title, tag);
+        radioList.append(label);
+      }
+    }
+
+    // ---------- Fill the box for one calculator ----------
+    function showCalculator(id) {
+      current = CALCULATORS.find(c => c.id === id);
+
+      titleEl.textContent = current.title;
+      descEl.textContent = current.description;
+      messageEl.textContent = "";
+
+      // Fields
+      fieldsEl.innerHTML = "";
+      for (const field of current.fields) {
+        const label = document.createElement("label");
+        label.className = "field";
+        label.textContent = field.label;
+
+        let input;
+        if (field.options) {
+          input = document.createElement("select");
+          for (const [value, text] of field.options) {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = text;
+            input.append(option);
+          }
+        } else {
+          input = document.createElement("input");
+          input.type = "text";
+          input.inputMode = "decimal";
+        }
+        input.name = field.name;
+        input.value = field.value;
+
+        label.append(input);
+        fieldsEl.append(label);
+      }
+
+      // Result slots (empty until the API answers)
+      resultsEl.innerHTML = "";
+      for (const result of current.results) {
+        const box = document.createElement("div");
+        box.className = "result";
+        box.innerHTML =
+          `<div class="result-label"></div><div class="result-value" data-key="${result.key}">—</div>`;
+        box.querySelector(".result-label").textContent = result.label;
+        resultsEl.append(box);
+      }
+    }
+
+    // ---------- Collect the form values as a plain object ----------
+    function readForm() {
+      const data = {};
+      for (const element of form.elements) {
+        if (element.name) data[element.name] = element.value;
+      }
+      return data;
+    }
+
+    // ---------- Calculate ----------
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();          // stop the page from reloading
+      const data = readForm();
+
+      // TODO (your task): send `data` as JSON to current.endpoint with fetch(),
+      // then put each value from the JSON answer into the matching
+      // .result-value element (match on its data-key attribute).
+      console.log("Would send to", current.endpoint, data);
+      messageEl.textContent = "The calculation service is not connected yet.";
+    });
+
+    // ---------- Start ----------
+    buildRadios();
+    showCalculator(DEFAULT_CALCULATOR);
+  </script>
+</body>
+</html>
