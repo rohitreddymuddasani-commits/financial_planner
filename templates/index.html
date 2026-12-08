@@ -609,6 +609,12 @@
       const response = await fetch(current.endpoint,
       {method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)})
       const result = await response.json()
+
+      messageEl.textContent = "";
+      if (!response.ok) {
+      messageEl.textContent = result.error;
+      }
+
       for (const item of current.results){
       const el = resultsEl.querySelector(`[data-key="${item.key}"]`);
       el.textContent = result[item.key]

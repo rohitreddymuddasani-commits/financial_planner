@@ -5,6 +5,10 @@ from calculations import rule_of_72, years_to_double
 # Create the Flask application
 app = Flask(__name__)
 
+@app.errorhandler(ValueError)
+def handle_value_error(error):
+    return {"error": str(error)}, 400
+
 # Home page: sent when the browser requests "/"
 @app.route("/")
 def home():
