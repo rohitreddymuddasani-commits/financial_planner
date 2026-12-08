@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request
-import calculations
-from calculations import rule_of_72, years_to_double
+from calculations import monthly_payments, interest, rule_of_72, years_to_double
+
 
 # Create the Flask application
 app = Flask(__name__)
