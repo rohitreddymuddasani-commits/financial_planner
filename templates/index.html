@@ -602,15 +602,18 @@
     }
 
     // ---------- Calculate ----------
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();          // stop the page from reloading
       const data = readForm();
 
-      // TODO (your task): send `data` as JSON to current.endpoint with fetch(),
-      // then put each value from the JSON answer into the matching
-      // .result-value element (match on its data-key attribute).
-      console.log("Would send to", current.endpoint, data);
-      messageEl.textContent = "The calculation service is not connected yet.";
+      const response = await fetch(current.endpoint,
+      {method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)})
+      const result = await response.json()
+      for (const item of current.results){
+      const el = resultsEl.querySelector(`[data-key="${item.key}"]`);
+      el.textContent = result[item.key]
+      }
+
     });
 
     // ---------- Start ----------
