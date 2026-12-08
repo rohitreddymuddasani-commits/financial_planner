@@ -6,7 +6,13 @@ def monthly_payments(amount, annual_rate, years):
     else:
         payment = (amount * r * (1 + r)**n)/((1 + r)**n - 1)
 
-    return round(payment,2)
+    return payment
+
+def interest(amount, annual_rate, years):
+    n = years * 12
+    interest_payment = monthly_payments(amount, annual_rate, years) * n - amount
+    return interest_payment
 
 if __name__ == "__main__":
     print(monthly_payments(250000, 3.5, 25))
+    print(interest(250000, 3.5, 25))

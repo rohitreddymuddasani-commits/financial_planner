@@ -1,10 +1,10 @@
 from flask import Flask, render_template, request
-from calculations import monthly_payments
+from calculations import monthly_payments, interest
 
-# Start the flask server
+# Create the Flask application
 app = Flask(__name__)
 
-# Return the home page as soon as the app is started
+# Home page: sent when the browser requests "/"
 @app.route("/")
 def home():
     return render_template("index.html")
@@ -17,7 +17,9 @@ def loan():
     annual_rate = float(data["annual_rate"])
     years = float(data["years"])
     payment = monthly_payments(amount, annual_rate, years)
-    return {"monthly_payment" : payment}
+    interest_payment = interest(amount, annual_rate, years)
+    return {"monthly_payment" : round(payment, 2),
+            "total_interest" : round(interest_payment, 2)}
 
 if __name__ == "__main__":
     app.run(debug=True)
